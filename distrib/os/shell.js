@@ -47,7 +47,7 @@ var TSOS;
             // prompt <string>
             sc = new TSOS.ShellCommand(this.shellPrompt, "prompt", "<string> - Sets the prompt.");
             this.commandList[this.commandList.length] = sc;
-            sc = new TSOS.ShellCommand(this.shellDate, "Date", "- tells the current date and time");
+            sc = new TSOS.ShellCommand(this.shellDate, "date", "- tells the current date and time");
             this.commandList[this.commandList.length] = sc;
             sc = new TSOS.ShellCommand(this.shellWhereami, "whereami", "- tells you where you are");
             this.commandList[this.commandList.length] = sc;
@@ -389,6 +389,19 @@ var TSOS;
         shellrun() {
         }
         shellload() {
+            //get the data from the div with the userprogram in it 
+            var program = document.getElementById("taProgramInput").value;
+            console.log(program);
+            if (program.match(/^[a-fA-F0-9\s]+$/)){ // stole this from elsewhere, but it looks like a grep command parameter to search for only valid hex codes so im guessing thats what it does
+            
+            console.log("program is valid hex only")
+            _StdOut.putText("loaded");
+            }
+            else{
+                _StdOut.putText("invalid program, Make sure you only input hex codes and spaces betwween.");
+            }
+
+
         }
     }
     TSOS.Shell = Shell;
