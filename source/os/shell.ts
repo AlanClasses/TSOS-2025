@@ -336,6 +336,7 @@ module TSOS {
 
         public shellStatus(args: string[]) {
             if (args.length > 0){
+                const statusElement = document.getElementById("statusDiv"); 
                 statusElement.textContent =("Current status: " + args);
             }
         }

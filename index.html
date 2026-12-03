@@ -25,7 +25,6 @@
    <script type="text/javascript" src="distrib/os/deviceDriver.js"></script>
    <script type="text/javascript" src="distrib/os/deviceDriverKeyboard.js"></script>
    <script type="text/javascript" src="distrib/os/queue.js"></script>
-   <script type="text/javascript" src="distrib/os/shell.js"></script>
    <script type="text/javascript" src="distrib/os/shellCommand.js"></script>
    <script type="text/javascript" src="distrib/os/userCommand.js"></script>
    <script type="text/javascript" src="distrib/os/memoryManager.js"></script>
@@ -75,8 +74,8 @@ note to April, left old code for canvas div in in case it breaks-->
 <!--<div id="divConsole" style="margin:4px; max-width:500px; max-height:500px; float:left;"> -->
    <div id="divConsole" style="max-height: 500px;max-width:500px;overflow: scroll; float:left; margin:4px;"> 
       <canvas id="display"
-              width="500px"
-              height="2000px"  
+              width="2000px"
+              height="475px"  
               tabindex="3">
       </canvas>
    </div>
@@ -97,7 +96,7 @@ note to April, left old code for canvas div in in case it breaks-->
    <div class="datetime">
       <div class="time"></div>
       <div class="date"></div>
-      <div class="status"></div>
+      <div class="statusDiv"> no status... yet</div>
    </div>
 
    <div id="divUserProgramInput" style="margin-left:520px;">
@@ -121,6 +120,8 @@ note to April, left old code for canvas div in in case it breaks-->
    Ted Codd, Stevie Ray Vaughan, Neil Peart, and Ian Fleming.
 </p>
 
+
+<script type="text/javascript" src="distrib/clockFunction.js"></script>
+<script type="text/javascript" src="distrib/os/shell.js"></script>
 </body>
 </html>
-<script type="text/javascript" src="distrib/clockFunction.js"></script>
