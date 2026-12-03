@@ -1,0 +1,14 @@
+1. How is your console like the ancient TTY subsystem in Unix as described in
+
+The console in the typescript operating system is in a way built from scratch. Importantly the TSOS is created in a higher level language: typescript, 
+instead of machine code. But discounting the extreme difference in difficulty they both define things like character codes translated into lines on the 
+screen starting with nothing. They also both allow users to interact with systems imperfectly. Obviously things like backspace take advantage of the 
+volitile nature of digital information and allow users to remove their mistakes unlike traditional typwriters. Ctrl + C stopping programs also deals 
+with imperfect programs that run forever (infiite loops, or circle free algorithms) and potentially ruin the current operations if they run without 
+stopping. Overall it follows the same design principles and solves the same problems by adding layers of abstraction between the user and the CPU without 
+adding more work for the user. This system predates the ubiquity of metaphors in operating system design, and is instead elegantly focuesed on efficieintly 
+translating program processing and input/output into a user readable format, without comprimising too much on depth of information on the processes being run.
+
+
+
+

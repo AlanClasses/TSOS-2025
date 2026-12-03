@@ -140,6 +140,8 @@ var TSOS;
         }
         advanceLine() {
             this.currentXPosition = 0;
+            //  this.textBuffer.push(this.buffer);   //for scrolling up and down
+            // this.buffer = "";
             /*
              * Font size measures from the baseline to the highest point in the font.
              * Font descent measures from the baseline to the lowest point in the font.
@@ -148,8 +150,23 @@ var TSOS;
             this.currentYPosition += _DefaultFontSize +
                 _DrawingContext.fontDescent(this.currentFont, this.currentFontSize) +
                 _FontHeightMargin;
-            // TODO: Handle scrolling. (iProject 1)
-        }
+            // TODO: Handle scrolling. (iProject 1) functional requirement 3
+            //Copilot helped finished this section
+            //compare the top of the canvas to the current y position
+            if (this.currentYPosition >= _Canvas.height) {
+                //move content up by subtracting the font size from the height of the screen
+                this.currentYPosition = _Canvas.height - _DefaultFontSize;
+                //save current canvas content
+                const scrollHeight = _DefaultFontSize + _DrawingContext.fontDescent(this.currentFont, this.currentFontSize) + _FontHeightMargin;
+                //move content up
+                //https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getImageData
+                const imageData = _DrawingContext.getImageData(0, scrollHeight, _Canvas.width, _Canvas.height - scrollHeight);
+                _DrawingContext.clearRect(0, 0, _Canvas.width, _Canvas.height);
+                _DrawingContext.putImageData(imageData, 0, 0);
+                //reset y position
+                this.currentYPosition = _Canvas.height - scrollHeight;
+            }
+        }  
         completeCommand(completedCommand, currentVerbage) {
             // Clear the old text (currentVerbage)
             const offset = _DrawingContext.measureText(this.currentFont, this.currentFontSize, currentVerbage);
