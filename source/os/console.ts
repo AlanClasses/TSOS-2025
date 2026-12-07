@@ -5,7 +5,7 @@
      Note: This is not the Shell. The Shell is the "command line interface" (CLI) or interpreter for this console.
      ------------ */
 
-module TSOS {
+namespace TSOS {
 
     export class Console {
 
@@ -13,8 +13,11 @@ module TSOS {
                     public currentFontSize = _DefaultFontSize,
                     public currentXPosition = 0,
                     public currentYPosition = _DefaultFontSize,
-                    public buffer = "") {
-        }
+
+                    public commandHistory: string[] = [],
+                    public commandHistoryIndex: number = 0,
+                    public commandHistoryCursor: number = 0,
+                    public buffer = "") {}
 
         public init(): void {
             this.clearScreen();
@@ -29,6 +32,12 @@ module TSOS {
             this.currentXPosition = 0;
             this.currentYPosition = this.currentFontSize;
         }
+        public clearLine(): void{
+            var x = this.currentXPosition - _DrawingContext.measureText(this.currentFont, this.currentFontSize, this.buffer.charAt(this.buffer.length-1));
+            var y = this.currentYPosition - this.currentFontSize ;
+            var width = 2000
+            var height = this.currentFontSize + _DrawingContext.fontDescent(this.currentFont, this.currentFontSize) + _FontHeightMargin;
+        }
 
         public handleInput(): void {
             while (_KernelInputQueue.getSize() > 0) {
@@ -38,10 +47,71 @@ module TSOS {
                 if (chr === String.fromCharCode(13)) { // the Enter key
                     // The enter key marks the end of a console command, so ...
                     // ... tell the shell ...
+                    this.commandHistory.push(this.buffer);
                     _OsShell.handleInput(this.buffer);
                     // ... and reset our buffer.
                     this.buffer = "";
-                } else {
+                }
+                else if (chr === String.fromCharCode(8)){ //check for backspace key
+
+                    //find the x position, y position, width and height of the last character in the buffer
+                    var x = this.currentXPosition - _DrawingContext.measureText(this.currentFont, this.currentFontSize, this.buffer.charAt(this.buffer.length-1));
+                    var y = this.currentYPosition - this.currentFontSize ;
+                    var width = _DrawingContext.measureText(this.currentFont, this.currentFontSize, this.buffer.charAt(this.buffer.length-1));
+                    var height = this.currentFontSize + _DrawingContext.fontDescent(this.currentFont, this.currentFontSize) + _FontHeightMargin;
+
+                    //move the current x position back to the last character in the buffer
+                    this.currentXPosition = this.currentXPosition - _DrawingContext.measureText(this.currentFont, this.currentFontSize, this.buffer.charAt(this.buffer.length-1));
+                    //remove the last character from the buffer
+                    this.buffer = this.buffer.substring(0, this.buffer.length - 1);
+                    // erase the contents of the canvas for the last character added to the canvas
+                    _DrawingContext.clearRect(x,y,width,height);
+
+                }else if(chr === String.fromCharCode(9)) { // Tab is ASCII code 9
+                        const currentBuffer = this.buffer.trim();
+                        var matchfound = false;
+                        let suggestions: string[] = [];
+                        if (currentBuffer.length > 0) {
+                            suggestions = _OsShell.commandList
+                             .filter(commandObject => commandObject.command.toLowerCase().startsWith(currentBuffer.toLowerCase()))
+                            .map(commandObject => commandObject.command);
+                        }
+                        if (suggestions.length === 1) {
+                            matchfound = true;
+                            this.completeCommand(suggestions[0], currentBuffer);
+                        }
+                
+                }
+                else if (chr === String.fromCharCode(38)){ //check for up arrow key
+                    if (this.commandHistory.length > 0) {
+                        if (this.commandHistoryIndex > 0) {
+                            this.commandHistoryIndex--;
+                        }
+                        _DrawingContext.clearRect(0, this.currentYPosition - this.currentFontSize, _Canvas.width, this.currentFontSize + _FontHeightMargin);
+                        this.buffer = this.commandHistory[this.commandHistoryIndex];
+                        this.currentXPosition = 0;
+                        this.putText(_OsShell.promptStr + this.buffer);
+                    }
+                }
+                else if(chr === String.fromCharCode(40)) { // check for down arrow key
+                    if (this.commandHistory.length > 0){
+                        if(this.commandHistoryIndex < this.commandHistory.length -1){
+                            this.commandHistoryIndex++;
+                        }
+                        else{
+                            this.commandHistoryIndex = this.commandHistory.length;
+                            this.buffer = "";
+                        }
+                        _DrawingContext.clearRect(0, this.currentYPosition - this.currentFontSize, _Canvas.width, this.currentFontSize + _FontHeightMargin);
+                        this.currentXPosition = 0;
+                        if (this.commandHistoryIndex < this.commandHistory.length){
+                            this.buffer = this.commandHistory[this.commandHistoryIndex];
+                        }
+                        this.currentXPosition = 0;
+                        this.putText(_OsShell.promptStr + this.buffer);
+                    }
+                }
+                else {
                     // This is a "normal" character, so ...
                     // ... draw it on the screen...
                     this.putText(chr);
@@ -52,7 +122,7 @@ module TSOS {
             }
         }
 
-        public putText(text): void {
+        public putText(text: string): void {
             /*  My first inclination here was to write two functions: putChar() and putString().
                 Then I remembered that JavaScript is (sadly) untyped and it won't differentiate
                 between the two. (Although TypeScript would. But we're compiling to JavaScipt anyway.)
@@ -82,5 +152,30 @@ module TSOS {
 
             // TODO: Handle scrolling. (iProject 1)
         }
+
+        public completeCommand(completedCommand: string, currentVerbage: string) {
+            // Clear the old text (currentVerbage)
+            const offset = _DrawingContext.measureText(this.currentFont, this.currentFontSize, currentVerbage);
+            this.currentXPosition -= offset;
+            _DrawingContext.clearRect(this.currentXPosition, this.currentYPosition - this.currentFontSize, offset, this.currentFontSize + _FontHeightMargin);
+            // Update the buffer with the completed command
+            this.buffer = completedCommand;
+            // Redraw the completed command
+            _DrawingContext.drawText(this.currentFont, this.currentFontSize, this.currentXPosition, this.currentYPosition, completedCommand);
+            // Measure the width of the completed command and update the X position
+            const newOffset = _DrawingContext.measureText(this.currentFont, this.currentFontSize, completedCommand);
+            this.currentXPosition += newOffset;
+        }
+
+        publicBlueScreen(): void {
+            _DrawingContext.clearRect(0, 0, _Canvas.width, _Canvas.height);
+            _DrawingContext.fillStyle = "blue";
+            _DrawingContext.fillRect(0, 0, _Canvas.width, _Canvas.height);
+            _DrawingContext.fillStyle = "white";
+            const message = "A critical error has occurred. Please restart the system.";
+            const textWidth = _DrawingContext.measureText(this.currentFont, this.currentFontSize, message);
+            const xPosition = (_Canvas.width - textWidth) / 2;
+            const yPosition = _Canvas.height / 2;
+            _DrawingContext.drawText(this.currentFont, this.currentFontSize, xPosition, yPosition, message);
     }
  }
